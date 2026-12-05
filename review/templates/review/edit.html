@@ -1,0 +1,18 @@
+{% extends 'review/base.html' %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'folder' mode folder.pk %}">← {{ folder.name }}</a></div>
+<section class="panel narrow">
+<h1>{% if item %}Edit{% else %}Add{% endif %} {% if mode == 'flashcards' %}flashcard{% else %}question{% endif %}</h1>
+<form method="post" class="stack">{% csrf_token %}{{ form.as_div }}
+  <div class="actions"><button type="submit">Save {% if mode == 'flashcards' %}flashcard{% else %}question{% endif %}</button>
+  <a class="button secondary" href="{% url 'folder' mode folder.pk %}">Cancel</a></div>
+</form>
+{% if item %}
+  <details class="archive">
+    <summary>Archive this item</summary>
+    <p>It will be removed from the shared library. Past results will remain available.</p>
+    <form method="post" action="{% url 'archive' mode folder.pk item.pk %}">{% csrf_token %}<button class="danger" type="submit">Confirm archive</button></form>
+  </details>
+{% endif %}
+</section>
+{% endblock %}

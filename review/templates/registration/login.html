@@ -1,0 +1,20 @@
+{% extends 'review/base.html' %}
+{% block title %}Sign in · LEPT Review{% endblock %}
+{% block content %}
+<div class="login-layout">
+  <section class="hero login-hero">
+    <span class="eyebrow">Secondary LEPT</span>
+    <h1>Review together.<br>Learn at your pace.</h1>
+    <p>Practice with your class’s shared flashcards and questions, and track your own progress by exam topic.</p>
+  </section>
+  <section class="panel login-panel">
+    <h2>Sign in</h2>
+    <p class="muted">Use the account provided by your class organizer.</p>
+    <form method="post" class="stack">
+      {% csrf_token %}{{ form.as_div }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit">Sign in</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

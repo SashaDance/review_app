@@ -1,0 +1,32 @@
+{% extends 'review/base.html' %}
+{% block content %}
+<div class="narrow">
+  <div class="breadcrumbs"><a href="{% url 'folder' mode folder.pk %}">← {{ folder.name }}</a></div>
+  <h1>Session results</h1>
+  <p class="summary-score">{% if mode == 'flashcards' %}{{ successes }} recalled · {{ rated }} of {{ entries|length }} rated{% else %}{{ successes }} of {{ entries|length }} correct{% endif %}</p>
+  <div class="study-list section">
+  {% for entry in entries %}
+    <article class="panel item result" id="entry-{{ entry.pk }}">
+      <div class="topic-label">{{ entry.snapshot.topic_name }}</div>
+      {% if mode == 'flashcards' %}
+        <h2>{{ entry.snapshot.front }}</h2>
+        <p class="answer">{{ entry.snapshot.back }}</p>
+        {% if entry.result is None %}
+          <form method="post" action="{% url 'rate' study.pk entry.pk %}" class="actions">{% csrf_token %}
+            <button type="submit" name="rating" value="yes">Recalled</button>
+            <button type="submit" name="rating" value="no" class="secondary">Study again</button>
+          </form>
+        {% elif entry.result %}<span class="status good">Recalled</span>{% else %}<span class="status revisit">Study again</span>{% endif %}
+      {% else %}
+        <h2>{{ entry.snapshot.question }}</h2>
+        {% if entry.result %}<span class="status good">Correct</span>{% else %}<span class="status revisit">Incorrect</span>{% endif %}
+        <p><strong>Your answer</strong> · {{ entry.answer }}. {{ entry.answer_text }}</p>
+        <p><strong>Correct answer</strong> · {{ entry.snapshot.correct_option }}. {{ entry.correct_text }}</p>
+        {% if entry.snapshot.rationale %}<p class="answer">{{ entry.snapshot.rationale }}</p>{% endif %}
+      {% endif %}
+    </article>
+  {% endfor %}
+  </div>
+  <div class="actions section"><a class="button" href="{% url 'folder-progress' folder.pk %}">View folder progress</a><a class="button secondary" href="{% url 'folder' mode folder.pk %}">Back to library</a></div>
+</div>
+{% endblock %}

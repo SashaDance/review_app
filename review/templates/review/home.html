@@ -1,0 +1,26 @@
+{% extends 'review/base.html' %}
+{% block content %}
+<section class="hero">
+  <span class="eyebrow">Secondary LEPT · March 21, 2027</span>
+  <h1>Your LEPT study room</h1>
+  <p>Review with materials from your classmates and see which exam topics need more practice.</p>
+  <a class="button hero-button" href="{% url 'progress' %}">View my progress <span aria-hidden="true">↗</span></a>
+</section>
+<section class="section" aria-labelledby="study-heading">
+  <h2 id="study-heading">Choose how to study</h2>
+  <div class="two-grid">
+    <a class="mode-card" href="{% url 'library' 'flashcards' %}">
+      <span class="mode-icon card-icon" aria-hidden="true">▱</span>
+      <h3>Flashcards</h3>
+      <p>Recall key terms and concepts, then rate your recall at the end.</p>
+      <span class="card-action">Browse flashcards <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="mode-card" href="{% url 'library' 'questions' %}">
+      <span class="mode-icon question-icon" aria-hidden="true">?</span>
+      <h3>Practice Questions</h3>
+      <p>Test your understanding with LEPT-style multiple-choice questions.</p>
+      <span class="card-action">Browse practice questions <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+</section>
+{% endblock %}

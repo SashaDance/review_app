@@ -1,0 +1,23 @@
+{% extends 'review/base.html' %}
+{% block content %}
+<div class="narrow">
+  <div class="breadcrumbs"><a href="{% url 'folder' mode folder.pk %}">← {{ folder.name }}</a></div>
+  <div class="study-count"><strong>{{ mode.label }}</strong><span>{{ entry.position|add:1 }} of {{ total }}</span></div>
+  <progress value="{{ entry.position|add:1 }}" max="{{ total }}" aria-label="Session progress"></progress>
+  <form method="post" action="{% url 'study-step' study.pk %}" class="panel study-panel" data-study-entry="{{ user.pk }}-{{ entry.pk }}">
+    {% csrf_token %}<input type="hidden" name="position" value="{{ entry.position }}">
+    <div class="topic-label">{{ entry.snapshot.topic_name }}</div>
+    <h1 class="prompt">{{ prompt }}</h1>
+    {% if options %}
+      <fieldset><legend class="sr-only">Choose one answer</legend>
+      {% for letter, option in options %}<label class="option"><input type="radio" name="answer" value="{{ letter }}"{% if letter == entry.answer %} checked{% endif %}><span class="letter">{{ letter }}</span><span>{{ option }}</span></label>{% endfor %}
+      </fieldset>
+    {% else %}<p class="muted">Recall the answer. You’ll see the back at the end of the session.</p>{% endif %}
+    <div class="actions study-actions">
+      {% if entry.position %}<button type="submit" class="secondary" name="step" value="back">Previous</button>{% endif %}
+      {% if last %}<button type="submit" name="step" value="submit">{% if mode == 'flashcards' %}Reveal answers{% else %}Submit answers{% endif %}</button>
+      {% else %}<button type="submit" name="step" value="next">Next <span aria-hidden="true">→</span></button>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'review/base.html' %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'folder' mode folder.pk %}">← {{ folder.name }}</a></div>
+<section class="panel narrow">
+<h1>Import {{ mode.label|lower }}</h1>
+<p>Download the Excel template for {{ folder.name }}. Enter one item per row and choose its code from the Topic codes sheet.</p>
+<a class="button secondary" href="{% url 'workbook' mode folder.pk %}">Download Excel template ↓</a>
+<form method="post" enctype="multipart/form-data" class="stack section">
+  {% csrf_token %}{{ form.as_div }}<button type="submit">Preview import</button>
+</form>
+</section>
+{% if rows or errors or skipped %}
+<section class="panel narrow section">
+  <h2>Import preview</h2>
+  <p>{{ rows|length }} valid · {{ errors|length }} with errors · {{ skipped }} duplicates skipped</p>
+  {% if errors %}
+    <p>Correct these rows in Excel and upload the workbook again.</p>
+    <ul class="errorlist">{% for row, error in errors %}<li>Row {{ row }} · {{ error }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if rows %}
+  <ul class="preview-items">
+    {% for row in rows %}
+    <li><details>
+      <summary><span class="topic-label">{{ row.topic_id }}</span> {% if mode == 'flashcards' %}{{ row.content.front }}{% else %}{{ row.content.question }}{% endif %}</summary>
+      {% if mode == 'flashcards' %}
+        <p class="answer">{{ row.content.back }}</p>
+      {% else %}
+        <ol type="A"><li>{{ row.content.option_a }}</li><li>{{ row.content.option_b }}</li><li>{{ row.content.option_c }}</li><li>{{ row.content.option_d }}</li></ol>
+        <p>Correct choice · {{ row.content.correct_option }}</p>
+        {% if row.content.rationale %}<p>{{ row.content.rationale }}</p>{% endif %}
+      {% endif %}
+    </details></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if preview %}<form method="post" action="{% url 'confirm-import' mode folder.pk preview.pk %}">{% csrf_token %}<button type="submit">Import {{ rows|length }} item{{ rows|length|pluralize }}</button></form>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LEPT Review{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'review/app.css' %}">
+  <script defer src="{% static 'review/app.js' %}"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">✦</span> LEPT Review</a>
+    {% if user.is_authenticated %}
+      <nav aria-label="Main navigation">
+        <a href="{% url 'home' %}">Study</a>
+        <a href="{% url 'progress' %}">My progress</a>
+        <details class="account">
+          <summary>{{ user.get_short_name|default:user.username }}</summary>
+          <div>
+            {% if user.is_superuser %}<a href="{% url 'admin:auth_user_changelist' %}">Manage members</a>{% endif %}
+            <a href="{% url 'password' %}">Change password</a>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="link-button">Sign out</button></form>
+          </div>
+        </details>
+      </nav>
+    {% endif %}
+  </div>
+</header>
+<main id="main" class="shell">
+  {% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="shell footer"><span>LEPT Review</span><span>Secondary education</span></footer>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{% extends 'review/base.html' %}
+{% block content %}
+<div class="breadcrumbs">{% if folder %}<a href="{% url 'progress' %}">My progress</a><span aria-hidden="true">/</span>{% if folder.parent %}<a href="{% url 'folder-progress' folder.parent_id %}">{{ folder.parent }}</a>{% endif %}{% else %}<a href="{% url 'home' %}">← Study</a>{% endif %}</div>
+<h1>{% if folder %}{{ folder.name }} progress{% else %}My progress{% endif %}</h1>
+<p class="muted">See what you’ve covered and which topics to revisit. Rates use your latest result for each current item.</p>
+{% if overall %}<div class="section">{% include 'review/progress_row.html' with row=overall %}</div>{% endif %}
+{% if priorities %}
+<section class="panel section priorities">
+  <h2>Topics to review first</h2>
+  <ul>{% for label, rate, names in priorities %}<li><strong>{{ label }} · {{ rate }}%</strong> — {{ names|join:', ' }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if strengths %}
+<section class="panel section strengths">
+  <h2>Strongest topics</h2>
+  <ul>{% for label, rate, names in strengths %}<li><strong>{{ label }} · {{ rate }}%</strong> — {{ names|join:', ' }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+<section class="section">
+<h2>{% if is_leaf %}TOS topics{% else %}Exam folders{% endif %}</h2>
+<div class="progress-grid">
+{% for row in summaries %}{% include 'review/progress_row.html' %}{% endfor %}
+</div>
+</section>
+{% if history %}
+<section class="section" id="history">
+  <h2>Session history</h2>
+  <div class="study-list">
+  {% for session in history %}
+    <a class="panel history-entry" href="{% url 'results' session.pk %}">
+      <strong>{{ session.get_mode_display }} · {{ session.folder }}</strong>
+      <span>{{ session.submitted|date:"M j, Y · g:i A" }}</span>
+    </a>
+  {% endfor %}
+  </div>
+  {% if history.has_other_pages %}
+    <nav class="section" aria-label="Session history pages">
+    {% if history.has_previous %}<a href="?page={{ history.previous_page_number }}#history">Newer sessions</a>{% endif %}
+    {% if history.has_next %}<a href="?page={{ history.next_page_number }}#history">Older sessions</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

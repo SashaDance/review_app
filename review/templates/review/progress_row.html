@@ -1,0 +1,15 @@
+<article class="panel progress-card">
+  <h3>{% if row.folder %}<a href="{% url 'folder-progress' row.folder %}">{{ row.name }} →</a>{% else %}{{ row.name }}{% endif %}</h3>
+  <div class="two-grid">
+  {% for metric in row.modes %}
+    <div class="metric">
+      <span>{{ metric.label }}</span>
+      <strong>{% if metric.rate is None %}Unstudied{% else %}{{ metric.rate }}%{% endif %}</strong>
+      {% if metric.rate is not None %}<small>{{ metric.successes }} of {{ metric.reviewed }} successful</small>{% endif %}
+      <small>{{ metric.reviewed }} of {{ metric.total }} covered</small>
+      {% if metric.total %}<progress value="{{ metric.reviewed }}" max="{{ metric.total }}" aria-label="{{ metric.label }} coverage"></progress>{% endif %}
+    </div>
+  {% endfor %}
+  </div>
+  {% if row.source %}<a class="source" href="{{ row.source }}">PRC TOS · {{ row.edition }} ↗</a>{% endif %}
+</article>

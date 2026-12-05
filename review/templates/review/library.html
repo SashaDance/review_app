@@ -1,0 +1,74 @@
+{% extends 'review/base.html' %}
+{% block title %}{% if folder %}{{ folder.name }} · {% endif %}{{ mode.label }} · LEPT Review{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'home' %}">Study</a><span aria-hidden="true">/</span>
+{% if folder %}<a href="{% url 'library' mode %}">{{ mode.label }}</a>{% else %}<span>{{ mode.label }}</span>{% endif %}
+{% if folder.parent %}<span aria-hidden="true">/</span><a href="{% url 'folder' mode folder.parent_id %}">{{ folder.parent }}</a>{% endif %}
+</div>
+{% if overview %}
+  <h1>{{ folder.name|default:mode.label }}</h1>
+  <p class="muted">{% if folder %}Choose a specialization.{% else %}Choose an exam folder.{% endif %}</p>
+  <div class="folder-grid section">
+  {% for target in folders %}
+    <article class="panel folder-card">
+      <a class="folder-link" href="{% url 'folder' mode target.pk %}"><h2>{{ target.name }}</h2><span aria-hidden="true">→</span></a>
+      {% if target.slug == "majoring" %}<p class="muted">5 specializations</p>{% endif %}
+      <a href="{% url 'folder-progress' target.pk %}">My progress</a>
+    </article>
+  {% endfor %}
+  </div>
+{% else %}
+  <div class="title-row">
+    <div><h1>{{ folder.name }}</h1><p class="muted">{{ mode.label }} · Shared library{% if edition %} · TOS {{ edition }}{% endif %}</p></div>
+    <div class="actions">
+      <a class="button secondary" href="{% url 'import' mode folder.pk %}">Import Excel</a>
+      <a class="button" href="{% url 'add' mode folder.pk %}">{% if mode == 'flashcards' %}Add flashcard{% else %}Add question{% endif %}</a>
+    </div>
+  </div>
+  <div class="library-grid section">
+    <div>
+      <form class="panel filter" method="get">
+        <label for="topic">Filter by TOS topic</label>
+        <select id="topic" name="topic">
+          <option value="">All topics</option>
+          {% for target in topics %}<option value="{{ target.pk }}"{% if target.pk == topic.pk %} selected{% endif %}>{{ target.name }}</option>{% endfor %}
+        </select>
+        <button class="secondary" type="submit">Apply</button>
+      </form>
+      <h2 class="section">Library <small>{{ available }}</small></h2>
+      <div class="study-list">
+        {% for item in items %}
+        <article class="panel item">
+          <div class="topic-label">{{ item.topic.name }}</div>
+          <h3>{% if mode == 'flashcards' %}{{ item.content.front }}{% else %}{{ item.content.question }}{% endif %}</h3>
+          <div class="item-meta"><span>Added by {{ item.author.get_short_name|default:item.author.username }}</span>
+          {% if user == item.author or user.is_superuser %}<a href="{% url 'edit' mode folder.pk item.pk %}">Edit</a>{% endif %}</div>
+        </article>
+        {% empty %}<p class="panel muted">No items here yet. Add one or import an Excel workbook to get started.</p>{% endfor %}
+      </div>
+      {% if items.has_other_pages %}
+        <nav class="section" aria-label="Library pages">
+          {% if items.has_previous %}<a href="?{% if topic %}topic={{ topic.pk }}&amp;{% endif %}page={{ items.previous_page_number }}">Previous page</a>{% endif %}
+          <span>Page {{ items.number }} of {{ items.paginator.num_pages }}</span>
+          {% if items.has_next %}<a href="?{% if topic %}topic={{ topic.pk }}&amp;{% endif %}page={{ items.next_page_number }}">Next page</a>{% endif %}
+        </nav>
+      {% endif %}
+    </div>
+    <aside class="panel session-panel">
+      <h2>Start a session</h2>
+      {% if available %}
+      <form method="post" action="{% url 'start' mode folder.pk %}" class="stack">
+        {% csrf_token %}
+        {% if topic %}<input type="hidden" name="topic" value="{{ topic.pk }}">{% endif %}
+        <div><label for="size">Number of {% if mode == 'flashcards' %}flashcards{% else %}questions{% endif %}</label>
+        <input id="size" name="size" type="number" step="1" min="1" max="{{ available }}" value="{% if available > 10 %}10{% else %}{{ available }}{% endif %}" required></div>
+        <button type="submit">Start review <span aria-hidden="true">→</span></button>
+      </form>
+      {% else %}<p class="muted">Add items to this selection to start reviewing.</p>{% endif %}
+      {% if pending %}<a href="{% url 'study' pending.pk %}">Resume previous session</a>{% endif %}
+      {% if unrated %}<a href="{% url 'results' unrated.pk %}">Finish rating flashcards</a>{% endif %}
+      <a href="{% url 'folder-progress' folder.pk %}">View folder progress</a>
+    </aside>
+  </div>
+{% endif %}
+{% endblock %}
